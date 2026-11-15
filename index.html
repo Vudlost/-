@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Эталон — учебный справочник физических величин и конвертер единиц измерения." />
+  <title>Эталон — справочник физических величин и конвертер единиц</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/logo.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ================= ШАПКА ================= -->
+  <header class="header">
+    <div class="header__inner">
+      <a class="brand" href="#" aria-label="Эталон — на главную">
+        <img src="assets/icons/logo.svg" alt="" />
+        <span>Эталон</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ================= НАВИГАЦИЯ ПО КАТЕГОРИЯМ ================= -->
+  <nav class="tabs-bar" aria-label="Разделы приложения">
+    <div class="tabs-bar__inner">
+      <button class="tab-btn active" data-tab="reference" type="button">Справочник величин</button>
+      <button class="tab-btn" data-tab="converter" type="button">Конвертер единиц</button>
+      <button class="tab-btn" data-tab="quiz" type="button">Квиз</button>
+      <button class="tab-btn" data-tab="table" type="button">Таблица единиц СИ</button>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Эталон</h1>
+    <p>Учебный справочник физических величин и конвертер единиц измерения. Работает офлайн, адаптирован под смартфоны, планшеты и настольные компьютеры.</p>
+  </section>
+
+  <main class="container">
+
+    <!-- ================= 1. СПРАВОЧНИК ================= -->
+    <section id="view-reference" class="view-section active" aria-labelledby="ref-title">
+      <h2 class="section-title" id="ref-title">Справочник величин</h2>
+
+      <form class="filters" role="search" onsubmit="return false;">
+        <input id="search-ref" type="search" placeholder="Поиск по справочнику: длина, сила, энергия…" aria-label="Поиск по справочнику" />
+      </form>
+
+      <div class="cards" id="cards-ref" aria-live="polite"></div>
+    </section>
+
+    <!-- ================= 2. КОНВЕРТЕР ================= -->
+    <section id="view-converter" class="view-section" aria-labelledby="conv-title">
+      <h2 class="section-title" id="conv-title">Конвертер единиц</h2>
+
+      <div class="converter">
+        <div class="field" style="margin-bottom: 16px;">
+            <label for="quantity-select">Физическая величина</label>
+            <select id="quantity-select" aria-label="Выбор физической величины"></select>
+        </div>
+
+        <h3 id="conv-current">Выберите величину</h3>
+        <p id="conv-formula" style="color:var(--muted); font-size:0.9rem; margin-top:0;"></p>
+
+        <div class="conv-grid">
+          <div class="field">
+            <label for="conv-value">Значение</label>
+            <input id="conv-value" type="number" inputmode="decimal" step="any" value="1" />
+          </div>
+
+          <button class="swap-btn" id="swap" type="button" aria-label="Поменять единицы местами">⇅</button>
+
+          <div class="field">
+            <label for="conv-from">Из единицы</label>
+            <select id="conv-from"></select>
+          </div>
+
+          <div class="field">
+            <label for="conv-to">В единицу</label>
+            <select id="conv-to"></select>
+          </div>
+        </div>
+
+        <div class="result" id="conv-result" aria-live="polite">—</div>
+        
+        <div style="margin-top: 12px; text-align: right;">
+            <button id="clear" type="button" style="min-height:44px; padding: 10px 16px; border-radius:10px; border:1px solid #334155; background:transparent; color:var(--text); cursor:pointer;">Очистить</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. КВИЗ ================= -->
+    <section id="view-quiz" class="view-section" aria-labelledby="quiz-title">
+      <h2 class="section-title" id="quiz-title">Квиз</h2>
+
+      <div class="quiz">
+        <div class="quiz-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <span id="quiz-progress" style="color:var(--muted); font-weight:500;">Вопрос 1 из 10</span>
+            <span id="quiz-score" style="color:var(--accent); font-weight:600;">Правильно: 0</span>
+        </div>
+        
+        <div class="quiz-question" id="quiz-q" style="font-size:1.2rem; margin-bottom:20px;">Загрузка…</div>
+        
+        <div class="quiz-options" id="quiz-options"></div>
+        
+        <div class="quiz-footer" style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap; justify-content:space-between;">
+            <button id="quiz-check" type="button" class="quiz-btn-primary" disabled style="opacity:0.5; cursor:not-allowed;">Проверить ответ</button>
+            <button id="quiz-next" type="button" class="quiz-btn-primary" style="display:none;">Следующий вопрос</button>
+        </div>
+        
+        <!-- Итоговый экран -->
+        <div id="quiz-finish" style="display:none; text-align:center; padding:32px 16px;">
+            <h3 style="font-size:1.5rem; margin-bottom:12px;">Квиз завершён!</h3>
+            <p style="font-size:1.2rem; margin-bottom:24px;">
+              Ваш результат: <strong id="quiz-final-score" style="color:var(--accent);">0</strong>
+            </p>
+            <button id="quiz-restart" type="button" class="quiz-btn-primary">Пройти ещё раз</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. ТАБЛИЦА ================= -->
+    <section id="view-table" class="view-section" aria-labelledby="table-title">
+      <h2 class="section-title" id="table-title">Сводная таблица единиц СИ</h2>
+      
+      <form class="filters" role="search" onsubmit="return false;">
+        <input id="search-table" type="search" placeholder="Поиск по таблице: масса, энергия, Паскаль…" aria-label="Поиск по таблице" />
+      </form>
+
+      <div class="table-wrap" role="region" aria-label="Таблица единиц" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Величина</th>
+              <th>Обозначение</th>
+              <th>Единица СИ</th>
+              <th>Формула</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p><strong>Эталон</strong> — учебный проект. © <span id="year"></span></p>
+  </footer>
+
+  <script src="data/quantities.js"></script>
+  <script src="data/quiz.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
