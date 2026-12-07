@@ -13,8 +13,7 @@ window.QUANTITIES = [
     units: [
       { code: "дюйм", name: "дюйм", factor: 0.0254 },
       { code: "фут", name: "фут", factor: 0.3048 },
-      { code: "миля", name: "миля", factor: 1609.344 },
-      { code: "а.е.", name: "астрономическая единица", factor: 149597870700 }
+      { code: "миля", name: "миля", factor: 1609.344 }
     ],
     formula: "s = v · t"
   },
@@ -28,7 +27,7 @@ window.QUANTITIES = [
     description: "Быстрота изменения положения.",
     units: [
       { code: "км/ч", name: "километр в час", factor: 0.2777777777777778 },
-      { code: "mph", name: "миля в час (mph)", factor: 0.44704 },
+      { code: "mph", name: "миля в час", factor: 0.44704 },
       { code: "узел", name: "узел", factor: 0.5144444444444445 }
     ],
     formula: "v = s / t"
@@ -42,7 +41,7 @@ window.QUANTITIES = [
     prefixable: false,
     description: "Изменение скорости за единицу времени.",
     units: [
-      { code: "g", name: "ускорение свободного падения (g)", factor: 9.80665 },
+      { code: "g", name: "ускорение свободного падения", factor: 9.80665 },
       { code: "гал", name: "гал", factor: 0.01 }
     ],
     formula: "a = (v - v₀) / t"
@@ -56,7 +55,7 @@ window.QUANTITIES = [
     prefixable: true,
     description: "Мера инертности тела. Базовая единица — грамм.",
     units: [
-      { code: "кг", name: "килограмм", factor: 1000 }, // кг не входит в стандартные приставки, добавляем вручную
+      { code: "кг", name: "килограмм", factor: 1000 },
       { code: "т", name: "тонна", factor: 1000000 },
       { code: "фунт", name: "фунт", factor: 453.59237 },
       { code: "унция", name: "унция", factor: 28.349523125 }
@@ -103,7 +102,7 @@ window.QUANTITIES = [
       { code: "бар", name: "бар", factor: 100000 },
       { code: "атм", name: "атмосфера", factor: 101325 },
       { code: "мм рт. ст.", name: "миллиметр ртутного столба", factor: 133.322387415 },
-      { code: "psi", name: "фунт на кв. дюйм (psi)", factor: 6894.757293168 }
+      { code: "psi", name: "фунт на кв. дюйм", factor: 6894.757293168 }
     ],
     formula: "p = F / S"
   },
@@ -131,7 +130,7 @@ window.QUANTITIES = [
       { code: "ккал", name: "килокалория", factor: 4184 },
       { code: "Вт·ч", name: "ватт-час", factor: 3600 },
       { code: "эВ", name: "электрон-вольт", factor: 1.602176634e-19 },
-      { code: "BTU", name: "британская тепловая единица (BTU)", factor: 1055.06 }
+      { code: "BTU", name: "британская тепловая единица", factor: 1055.06 }
     ],
     formula: "A = F · s"
   },
@@ -160,10 +159,10 @@ window.QUANTITIES = [
     formula: "M = F · d"
   },
 
-  // ================= ГИДРОСТАТИКА =================
+  // ================= ТЕПЛОВЫЕ ЯВЛЕНИЯ =================
   {
     id: "volume",
-    group: "Гидростатика",
+    group: "Тепловые явления",
     name: "Объём",
     symbol: "V",
     baseUnit: "м³",
@@ -176,8 +175,6 @@ window.QUANTITIES = [
     ],
     formula: "V = m / ρ"
   },
-
-  // ================= ТЕПЛОВЫЕ ЯВЛЕНИЯ =================
   {
     id: "temperature",
     group: "Тепловые явления",
@@ -363,92 +360,5 @@ window.QUANTITIES = [
     description: "Способность создавать магнитный поток.",
     units: [],
     formula: "Ф = L · I"
-  },
-
-  // ================= ОПТИКА =================
-  {
-    id: "wavelength",
-    group: "Оптика",
-    name: "Длина световой волны",
-    symbol: "λ",
-    baseUnit: "м",
-    prefixable: true,
-    description: "Расстояние между двумя гребнями волны.",
-    units: [
-      { code: "Å", name: "ангстрем", factor: 1e-10 }
-    ],
-    formula: "λ = c / ν"
-  },
-  {
-    id: "optical_power",
-    group: "Оптика",
-    name: "Оптическая сила линзы",
-    symbol: "D",
-    baseUnit: "дптр",
-    prefixable: false,
-    description: "Величина, обратная фокусному расстоянию.",
-    units: [],
-    formula: "D = 1 / F"
-  },
-  {
-    id: "focal_length",
-    group: "Оптика",
-    name: "Фокусное расстояние",
-    symbol: "F",
-    baseUnit: "м",
-    prefixable: true,
-    description: "Расстояние от линзы до фокуса.",
-    units: [],
-    formula: "F = 1 / D"
-  },
-  {
-    id: "speed_of_light",
-    group: "Оптика",
-    name: "Скорость света",
-    symbol: "c",
-    baseUnit: "м/с",
-    prefixable: false,
-    description: "Максимальная скорость передачи информации.",
-    units: [],
-    formula: "c = 299 792 458 м/с"
-  },
-
-  // ================= АТОМНАЯ ФИЗИКА =================
-  {
-    id: "amu",
-    group: "Атомная физика",
-    name: "Атомная единица массы",
-    symbol: "а.е.м.",
-    baseUnit: "г",
-    prefixable: true,
-    description: "1/12 массы атома углерода-12.",
-    units: [],
-    formula: "1 а.е.м. ≈ 1,66·10⁻²⁴ г"
-  },
-  {
-    id: "activity",
-    group: "Атомная физика",
-    name: "Активность распада",
-    symbol: "A",
-    baseUnit: "Бк",
-    prefixable: true,
-    description: "Число распадов в секунду.",
-    units: [
-      { code: "Ки", name: "кюри", factor: 3.7e10 }
-    ],
-    formula: "A = ΔN / Δt"
-  },
-  {
-    id: "radiation_dose",
-    group: "Атомная физика",
-    name: "Поглощённая доза",
-    symbol: "D",
-    baseUnit: "Гр",
-    prefixable: true,
-    description: "Энергия ионизирующего излучения на единицу массы.",
-    units: [
-      { code: "рад", name: "рад", factor: 0.01 }
-    ],
-    formula: "D = E / m"
   }
 ];

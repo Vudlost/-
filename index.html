@@ -23,7 +23,7 @@
   <!-- ================= НАВИГАЦИЯ ПО КАТЕГОРИЯМ ================= -->
   <nav class="tabs-bar" aria-label="Разделы приложения">
     <div class="tabs-bar__inner">
-      <button class="tab-btn active" data-tab="reference" type="button">Справочник величин</button>
+      <button class="tab-btn active" data-tab="reference" type="button">Меню</button>
       <button class="tab-btn" data-tab="converter" type="button">Конвертер единиц</button>
       <button class="tab-btn" data-tab="quiz" type="button">Квиз</button>
       <button class="tab-btn" data-tab="table" type="button">Таблица единиц СИ</button>
@@ -37,21 +37,32 @@
 
   <main class="container">
 
-    <!-- ================= 1. СПРАВОЧНИК ================= -->
+    <!-- ================= 1. МЕНЮ ================= -->
     <section id="view-reference" class="view-section active" aria-labelledby="ref-title">
-      <h2 class="section-title" id="ref-title">Справочник величин</h2>
+      <h2 class="section-title" id="ref-title">Меню</h2>
 
-      <form class="filters" role="search" onsubmit="return false;">
-        <input id="search-ref" type="search" placeholder="Поиск по справочнику: длина, сила, энергия…" aria-label="Поиск по справочнику" />
-      </form>
+      <div id="ref-groups" class="cards ref-groups">
+        <button class="ref-group-btn" data-group="Механика" type="button">МЕХАНИКА</button>
+        <button class="ref-group-btn" data-group="Тепловые явления" type="button">ТЕПЛОВЫЕ ЯВЛЕНИЯ</button>
+        <button class="ref-group-btn" data-group="Электричество" type="button">ЭЛЕКТРИЧЕСТВО</button>
+      </div>
 
-      <div class="cards" id="cards-ref" aria-live="polite"></div>
+      <div id="ref-list-container" class="hidden">
+        <button id="ref-back-btn" type="button" style="margin-bottom: 16px; min-height:44px; padding: 10px 16px; border-radius:10px; border:1px solid #334155; background:transparent; color:var(--text); cursor:pointer;">← Назад к разделам</button>
+        
+        <form class="filters" role="search" onsubmit="return false;">
+          <input id="search-ref" type="search" placeholder="Поиск по справочнику: длина, сила, энергия…" aria-label="Поиск по справочнику" />
+        </form>
+
+        <div class="cards" id="cards-ref" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- ================= 2. КОНВЕРТЕР ================= -->
     <section id="view-converter" class="view-section" aria-labelledby="conv-title">
       <h2 class="section-title" id="conv-title">Конвертер единиц</h2>
 
+      <!-- Автоматический перевод -->
       <div class="converter">
         <div class="field" style="margin-bottom: 16px;">
             <label for="quantity-select">Физическая величина</label>
@@ -86,6 +97,51 @@
             <button id="clear" type="button" style="min-height:44px; padding: 10px 16px; border-radius:10px; border:1px solid #334155; background:transparent; color:var(--text); cursor:pointer;">Очистить</button>
         </div>
       </div>
+
+      <!-- Ручной перевод -->
+      <div class="converter manual-converter">
+        <h3>Ручной перевод</h3>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:0;">
+          Укажите величину, значение и единицы, затем введите свой ответ и нажмите «Проверить».
+        </p>
+
+        <div class="field" style="margin-bottom: 16px;">
+          <label for="manual-quantity-select">Физическая величина</label>
+          <select id="manual-quantity-select" aria-label="Выбор физической величины для ручного перевода"></select>
+        </div>
+
+        <div class="conv-grid">
+          <div class="field">
+            <label for="manual-value">Значение</label>
+            <input id="manual-value" type="number" inputmode="decimal" step="any" value="1" />
+          </div>
+
+          <div class="field">
+            <label for="manual-from">Из единицы</label>
+            <select id="manual-from"></select>
+          </div>
+
+          <div class="field">
+            <label for="manual-to">В единицу</label>
+            <select id="manual-to"></select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 12px;">
+          <label for="manual-answer">Ваш ответ</label>
+          <input id="manual-answer" type="number" inputmode="decimal" step="any" placeholder="введите результат" autocomplete="off" />
+        </div>
+
+        <div class="result" id="manual-result" aria-live="polite">—</div>
+
+        <div style="margin-top: 12px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between;">
+          <button id="manual-hint" type="button" class="manual-btn-secondary">Подсказка</button>
+          <button id="manual-check" type="button" class="manual-btn-secondary">Проверить</button>
+          <button id="manual-clear" type="button" class="manual-btn-secondary">Очистить</button>
+        </div>
+
+        <div id="manual-hint-text" class="hidden" style="margin-top: 12px; padding: 12px 14px; background:#0b1220; border-left:3px solid var(--accent); border-radius:6px; font-size:0.95rem; color:#cbd5e1;"></div>
+      </div>
     </section>
 
     <!-- ================= 3. КВИЗ ================= -->
@@ -107,7 +163,6 @@
             <button id="quiz-next" type="button" class="quiz-btn-primary" style="display:none;">Следующий вопрос</button>
         </div>
         
-        <!-- Итоговый экран -->
         <div id="quiz-finish" style="display:none; text-align:center; padding:32px 16px;">
             <h3 style="font-size:1.5rem; margin-bottom:12px;">Квиз завершён!</h3>
             <p style="font-size:1.2rem; margin-bottom:24px;">

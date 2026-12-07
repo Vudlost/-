@@ -18,7 +18,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  // Форматирование чисел: запятая для дробей, пробел для тысяч
   function formatNumber(num) {
     if (!isFinite(num)) return "—";
     if (num === 0) return "0";
@@ -50,10 +49,8 @@
   function getUnitsForQuantity(q) {
     let result = [];
     
-    // 1. Базовая единица
     result.push({ code: q.baseUnit, name: q.name + " (базовая)", factor: 1 });
 
-    // 2. Приставки
     if (q.prefixable && q.baseUnit) {
       PREFIXES.forEach(pref => {
         result.push({
@@ -64,7 +61,6 @@
       });
     }
 
-    // 3. Внесистемные единицы
     if (q.units && q.units.length > 0) {
       q.units.forEach(u => {
         if (!result.find(r => r.code === u.code)) {
@@ -118,22 +114,48 @@
     switchTab(VALID_TABS.includes(hash) ? hash : "reference");
   }
 
-    /* ==========================================================
+  /* ==========================================================
      СПРАВОЧНИК
      ========================================================== */
   function initReference() {
+    const groupsScreen = $("#ref-groups");
+    const listContainer = $("#ref-list-container");
+    const backBtn = $("#ref-back-btn");
     const cardsEl = $("#cards-ref");
     const searchEl = $("#search-ref");
-    if (!cardsEl || !searchEl) return;
+
+    if (!groupsScreen || !listContainer || !cardsEl || !searchEl) return;
+
+    let currentGroup = null;
+
+    function showGroups() {
+      currentGroup = null;
+      groupsScreen.classList.remove("hidden");
+      listContainer.classList.add("hidden");
+      searchEl.value = "";
+      $("#ref-title").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function showList(groupName) {
+      currentGroup = groupName;
+      groupsScreen.classList.add("hidden");
+      listContainer.classList.remove("hidden");
+      searchEl.value = "";
+      render();
+      listContainer.scrollIntoView({ behavior: "smooth" });
+    }
 
     function render() {
+      if (!currentGroup) return;
+
       const q = searchEl.value.trim().toLowerCase();
+      
       const list = data.filter((item) => {
+        if (item.group !== currentGroup) return false;
         if (!q) return true;
         return (
           item.name.toLowerCase().includes(q) ||
           item.symbol.toLowerCase().includes(q) ||
-          (item.group && item.group.toLowerCase().includes(q)) ||
           item.description.toLowerCase().includes(q)
         );
       });
@@ -144,11 +166,7 @@
       }
 
       cardsEl.innerHTML = list.map(item => {
-        // Получаем список единиц (с приставками и внесистемными)
         const units = getUnitsForQuantity(item);
-        
-        // Формируем строку с единицами: "метр (м), километр (км)..."
-        // Ограничиваем вывод, чтобы карточка не разрасталась слишком сильно
         const unitsHtml = units.slice(0, 8).map(u => 
             `<span style="display:inline-block; margin:2px 4px 2px 0; padding:2px 6px; background:#0b1220; border:1px solid #334155; border-radius:4px; font-size:0.8rem;">${escapeHTML(u.code)}</span>`
         ).join("");
@@ -172,19 +190,23 @@
       }).join("");
     }
 
+    groupsScreen.addEventListener("click", (e) => {
+      const btn = e.target.closest(".ref-group-btn");
+      if (btn) showList(btn.dataset.group);
+    });
+
+    backBtn.addEventListener("click", showGroups);
     searchEl.addEventListener("input", render);
 
     cardsEl.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-action='open']");
       if (!btn) return;
       const id = btn.dataset.id;
-      
-      // Передаем событие конвертеру и переключаем вкладку
       document.dispatchEvent(new CustomEvent("open-in-converter", { detail: { id } }));
       switchTab("converter");
     });
 
-    render();
+    showGroups();
   }
 
   /* ==========================================================
@@ -288,6 +310,162 @@
     });
 
     if (data.length > 0) setConverterQuantity(data[0].id);
+
+    /* ==========================================================
+       РУЧНОЙ ПЕРЕВОД
+       ========================================================== */
+    const manualQuantitySelect = $("#manual-quantity-select");
+    const manualValue = $("#manual-value");
+    const manualFrom = $("#manual-from");
+    const manualTo = $("#manual-to");
+    const manualAnswer = $("#manual-answer");
+    const manualResult = $("#manual-result");
+    const manualHintBtn = $("#manual-hint");
+    const manualHintText = $("#manual-hint-text");
+    const manualCheckBtn = $("#manual-check");
+    const manualClear = $("#manual-clear");
+
+    if (manualQuantitySelect && manualValue && manualFrom && manualTo && manualAnswer && manualResult) {
+      manualQuantitySelect.innerHTML = conv.quantitySelect.innerHTML;
+
+      let manualCurrentItem = null;
+      let manualCurrentUnits = [];
+
+      function resetManualState() {
+        manualAnswer.classList.remove("is-correct", "is-wrong");
+        manualResult.innerHTML = "—";
+      }
+
+      function setManualQuantity(id) {
+        const item = data.find((x) => x.id === id);
+        if (!item) return;
+        manualCurrentItem = item;
+        manualCurrentUnits = getUnitsForQuantity(item);
+
+        const options = manualCurrentUnits.map((u, index) =>
+          `<option value="${index}">${u.name} (${u.code})</option>`
+        ).join("");
+
+        manualFrom.innerHTML = options;
+        manualTo.innerHTML = options;
+
+        let baseIdx = manualCurrentUnits.findIndex(u => u.code === item.baseUnit);
+        if (baseIdx === -1) baseIdx = 0;
+
+        manualFrom.value = baseIdx;
+        manualTo.value = manualCurrentUnits.length > 1 ? (baseIdx === 0 ? 1 : 0) : baseIdx;
+
+        resetManualState();
+      }
+
+      function computeManualResult() {
+        if (!manualCurrentItem || manualCurrentUnits.length === 0) return null;
+
+        const raw = parseFloat(String(manualValue.value).replace(",", "."));
+        if (!isFinite(raw)) return null;
+
+        const fromIdx = parseInt(manualFrom.value, 10);
+        const toIdx = parseInt(manualTo.value, 10);
+        const fromU = manualCurrentUnits[fromIdx];
+        const toU = manualCurrentUnits[toIdx];
+        if (!fromU || !toU) return null;
+
+        let out;
+        if (manualCurrentItem.special === "temperature") {
+          out = convertTemperature(raw, fromU.code, toU.code);
+        } else {
+          if (toU.factor === 0) return null;
+          out = (raw * fromU.factor) / toU.factor;
+        }
+
+        return { raw, fromU, toU, out, item: manualCurrentItem };
+      }
+
+      // Формула, помогающая выполнить перевод (не из таблицы СИ)
+      function buildManualFormula(fromU, toU, item) {
+        if (item.special === "temperature") {
+          return `Перевод температуры: ${fromU.code} → °C → ${toU.code}`;
+        }
+        return `${fromU.code} → ${item.baseUnit} → ${toU.code}: ` +
+               `умножить на ${formatNumber(fromU.factor)} и разделить на ${formatNumber(toU.factor)}`;
+      }
+
+      function countDecimals(str) {
+        const s = String(str).replace(",", ".").trim();
+        const dot = s.indexOf(".");
+        if (dot === -1) return 0;
+        return s.length - dot - 1;
+      }
+
+      function roundTo(value, decimals) {
+        const p = Math.pow(10, decimals);
+        return Math.round((value + Number.EPSILON) * p) / p;
+      }
+
+      function checkManualAnswer() {
+        resetManualState();
+
+        const res = computeManualResult();
+        if (!res) {
+          manualResult.innerHTML = `<span style="color:var(--danger)">Проверьте значение и единицы.</span>`;
+          return;
+        }
+
+        const answerStr = String(manualAnswer.value).trim();
+        const userRaw = parseFloat(answerStr.replace(",", "."));
+        if (!isFinite(userRaw)) {
+          manualResult.innerHTML = `<span style="color:var(--danger)">Введите ваш ответ числом.</span>`;
+          return;
+        }
+
+        const decimals = countDecimals(answerStr);
+        const expected = roundTo(res.out, decimals);
+        const given = roundTo(userRaw, decimals);
+
+        if (given === expected) {
+          manualAnswer.classList.add("is-correct");
+          manualResult.innerHTML = `<span class="manual-feedback correct">Правильно</span>`;
+        } else {
+          manualAnswer.classList.add("is-wrong");
+          manualResult.innerHTML = `<span class="manual-feedback wrong">Неправильно</span>`;
+        }
+      }
+
+      manualQuantitySelect.addEventListener("change", (e) => setManualQuantity(e.target.value));
+      manualValue.addEventListener("input", resetManualState);
+      manualFrom.addEventListener("change", resetManualState);
+      manualTo.addEventListener("change", resetManualState);
+      manualAnswer.addEventListener("input", resetManualState);
+
+      if (manualCheckBtn) {
+        manualCheckBtn.addEventListener("click", checkManualAnswer);
+      }
+
+      if (manualHintBtn && manualHintText) {
+        manualHintBtn.addEventListener("click", () => {
+          manualHintText.classList.remove("hidden");
+          const res = computeManualResult();
+          if (!res) {
+            manualHintText.textContent = "Выберите величину, значение и две единицы одной величины. Затем введите ответ и нажмите «Проверить».";
+            return;
+          }
+          const { fromU, toU, item } = res;
+          manualHintText.textContent = buildManualFormula(fromU, toU, item);
+        });
+      }
+
+      if (manualClear) {
+        manualClear.addEventListener("click", () => {
+          manualValue.value = "";
+          manualAnswer.value = "";
+          resetManualState();
+          if (manualHintText) manualHintText.classList.add("hidden");
+          manualValue.focus();
+        });
+      }
+
+      if (data.length > 0) setManualQuantity(data[0].id);
+    }
   }
 
   function setConverterQuantity(id) {
@@ -362,7 +540,7 @@
   }
 
   /* ==========================================================
-     КВИЗ (10 случайных вопросов + перемешивание вариантов)
+     КВИЗ
      ========================================================== */
   function initQuiz() {
     const quizQ = $("#quiz-q");
@@ -389,7 +567,6 @@
     let selectedOption = null;
     let answered = false;
 
-    // Перемешивание массива (Fisher-Yates), возвращает копию
     function shuffle(arr) {
       const a = arr.slice();
       for (let i = a.length - 1; i > 0; i--) {
@@ -399,12 +576,10 @@
       return a;
     }
 
-    // Подготовка нового набора из 10 вопросов (с перемешанными вариантами)
     function prepareQuiz() {
       const shuffledBase = shuffle(fullBase);
       const picked = shuffledBase.slice(0, QUESTIONS_PER_QUIZ);
 
-      // Для каждого выбранного вопроса перемешиваем варианты и сохраняем копию
       activeQuestions = picked.map(q => ({
         q: q.q,
         correct: q.correct,
@@ -416,7 +591,6 @@
       selectedOption = null;
       answered = false;
 
-      // Показать основной интерфейс
       quizFinish.style.display = "none";
       quizQ.style.display = "block";
       quizOptions.style.display = "grid";
@@ -440,13 +614,11 @@
       quizCheck.style.cursor = "not-allowed";
       quizNext.style.display = "none";
 
-      // Рендерим уже перемешанные варианты
       quizOptions.innerHTML = q.options.map((opt, i) => `
         <button type="button" data-index="${i}" data-value="${escapeHTML(opt)}">${escapeHTML(opt)}</button>
       `).join("");
     }
 
-    // Выбор варианта
     quizOptions.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-index]");
       if (!btn || answered) return;
@@ -460,7 +632,6 @@
       quizCheck.style.cursor = "pointer";
     });
 
-    // Проверка ответа
     quizCheck.addEventListener("click", () => {
       if (answered || !selectedOption) return;
       answered = true;
@@ -486,11 +657,9 @@
       quizNext.style.display = "inline-flex";
     });
 
-    // Следующий вопрос
     quizNext.addEventListener("click", () => {
       currentIdx++;
       if (currentIdx >= activeQuestions.length) {
-        // Итоговый экран
         quizQ.style.display = "none";
         quizOptions.style.display = "none";
         quizProgress.style.display = "none";
@@ -505,7 +674,6 @@
       }
     });
 
-    // Пройти ещё раз — новый набор из 10, варианты снова перемешаны
     if (quizRestart) {
       quizRestart.addEventListener("click", () => {
         prepareQuiz();
@@ -513,7 +681,6 @@
       });
     }
 
-    // Первый запуск
     prepareQuiz();
     renderQuestion();
   }

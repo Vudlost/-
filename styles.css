@@ -285,6 +285,29 @@ a:hover, a:focus { text-decoration: underline; }
   border: 1px solid #334155;
   border-radius: 10px;
   width: 100%;
+  font-family: inherit;
+}
+
+/* --- Стилизация выпадающих списков (select) --- */
+.field select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2394a3b8' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.field select::-ms-expand {
+  display: none;
+}
+
+.field select option,
+.field select optgroup {
+  background-color: #0b1220;
+  color: var(--text);
 }
 
 .field input:focus,
@@ -503,3 +526,94 @@ tbody tr:hover { background: #24324a; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Utility class for toggling visibility */
+.hidden {
+  display: none !important;
+}
+
+/* ---------- REFERENCE GROUP BUTTONS ---------- */
+.ref-groups {
+  margin-bottom: 8px;
+}
+
+.ref-group-btn {
+  min-height: var(--touch);
+  padding: 18px 20px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #2a3a55;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.ref-group-btn:hover,
+.ref-group-btn:focus-visible {
+  border-color: var(--accent);
+  background: var(--panel-2);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ref-group-btn:active {
+  transform: translateY(1px);
+}
+
+/* ---------- MANUAL CONVERTER ---------- */
+.manual-converter {
+  margin-bottom: 16px;
+}
+
+.manual-btn-secondary {
+  min-height: var(--touch);
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.manual-btn-secondary:hover,
+.manual-btn-secondary:focus-visible {
+  border-color: var(--accent);
+  background: var(--panel-2);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#manual-hint-text:not(.hidden) {
+  display: block;
+}
+
+/* ---------- MANUAL ANSWER STATES ---------- */
+#manual-answer.is-correct {
+  border-color: #22c55e !important;
+  outline: 2px solid #22c55e;
+  outline-offset: 1px;
+}
+
+#manual-answer.is-wrong {
+  border-color: #ef4444 !important;
+  outline: 2px solid #ef4444;
+  outline-offset: 1px;
+}
+
+.manual-feedback {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.manual-feedback.correct { color: #22c55e; }
+.manual-feedback.wrong { color: #ef4444; }
